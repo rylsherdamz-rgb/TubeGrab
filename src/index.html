@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:" />
+  <title>TubeGrab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <section class="browser">
+      <header class="toolbar">
+        <button id="back" class="icon" title="Back">&#8592;</button>
+        <button id="forward" class="icon" title="Forward">&#8594;</button>
+        <button id="reload" class="icon" title="Reload">&#8635;</button>
+        <button id="home" class="icon" title="Home">&#8962;</button>
+        <form id="address-form" class="address">
+          <input id="address" type="text" spellcheck="false" placeholder="Search or enter address" />
+        </form>
+        <button id="grab" class="primary" disabled>Download this</button>
+      </header>
+      <div class="loading-bar" id="loading-bar"></div>
+      <webview id="view" src="about:blank" partition="persist:browser" allowpopups></webview>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-section">
+        <h2>Download</h2>
+        <input id="url" type="text" spellcheck="false" placeholder="Paste a YouTube link" />
+        <div class="row">
+          <div class="seg" id="mode">
+            <button data-mode="video" class="active">Video</button>
+            <button data-mode="audio">Audio</button>
+          </div>
+          <select id="quality" title="Max resolution">
+            <option value="best">Best</option>
+            <option value="2160">2160p</option>
+            <option value="1440">1440p</option>
+            <option value="1080" selected>1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
+        <label class="check"><input id="playlist" type="checkbox" /> Whole playlist</label>
+        <button id="start" class="primary wide">Download</button>
+      </div>
+
+      <div class="panel-section grow">
+        <div class="list-head">
+          <h2>Queue</h2>
+          <button id="clear" class="link">Clear finished</button>
+        </div>
+        <ul id="jobs" class="jobs"></ul>
+        <p id="empty" class="empty">Open a video in the browser and press <b>Download this</b>, or right-click any video link.</p>
+      </div>
+
+      <div class="panel-section settings">
+        <div class="setting">
+          <span class="label">Save to</span>
+          <button id="folder" class="link path" title="Change folder"></button>
+          <button id="open-folder" class="link">Open</button>
+        </div>
+        <label class="check"><input id="cookies" type="checkbox" /> Use browser sign-in (age-restricted videos)</label>
+        <div class="setting">
+          <span class="label">FFmpeg</span>
+          <span id="ffmpeg-status" class="muted"></span>
+          <button id="install-ffmpeg" class="link" hidden>Install</button>
+        </div>
+        <div class="setting">
+          <span class="label">yt-dlp</span>
+          <span id="ytdlp-status" class="muted"></span>
+          <button id="update-ytdlp" class="link">Update</button>
+        </div>
+        <p id="status" class="status"></p>
+      </div>
+    </aside>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

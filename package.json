@@ -1,0 +1,37 @@
+{
+  "name": "tubegrab",
+  "productName": "TubeGrab",
+  "version": "1.0.0",
+  "description": "YouTube downloader for Windows with a built-in Chromium browser",
+  "main": "src/main.js",
+  "author": "Richie Christian De Guzman",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.tubegrab.app",
+    "productName": "TubeGrab",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
