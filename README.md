@@ -47,7 +47,7 @@ npm run dist:store      # .appx package for the Microsoft Store
 
 ### Releasing
 
-Bump `version` in `package.json`, update `.github/RELEASE_NOTES.md`, then push a matching tag (`git tag v1.2.0 && git push origin v1.2.0`). The **Release** workflow builds both exes on Windows and publishes them as a GitHub release.
+Bump `version` in `package.json` and update `.github/RELEASE_NOTES.md`. When that lands on `main`, the **Release** workflow builds both exes on Windows and publishes them as release `v<version>`. Pushes that don't change the version are skipped.
 
 ### Microsoft Store
 
