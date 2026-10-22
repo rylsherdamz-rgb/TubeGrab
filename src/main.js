@@ -318,6 +318,55 @@ function cancelJob(id) {
   else child.kill('SIGTERM');
 }
 
+// ---------- desktop shortcuts ----------
+
+// The Windows shell can't read icons inside app.asar, so keep a copy beside the settings.
+function iconFile() {
+  const dest = path.join(app.getPath('userData'), 'TubeGrab.ico');
+  if (!fs.existsSync(dest)) fs.writeFileSync(dest, fs.readFileSync(path.join(__dirname, 'assets', 'icon.ico')));
+  return dest;
+}
+
+function appShortcutTarget() {
+  if (!app.isPackaged) return { target: process.execPath, args: `"${app.getAppPath()}"` };
+  if (process.windowsStore) {
+    // Store apps live in <WindowsApps>\<Name>_<Version>_<Arch>_<Resource>_<PublisherId>\ and can
+    // only be launched through their AppUserModelID.
+    const full = process.execPath.split(path.sep).find((p) => /^[^_]+_[^_]+_[^_]+_[^_]*_[a-z0-9]{13}$/i.test(p));
+    if (!full) return null;
+    const parts = full.split('_');
+    return {
+      target: path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'),
+      args: `shell:AppsFolder\\${parts[0]}_${parts[parts.length - 1]}!TubeGrab`,
+    };
+  }
+  // The portable build runs from a temp folder; point at the real .exe.
+  return { target: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: '' };
+}
+
+const desktopLink = (name) => path.join(app.getPath('desktop'), `${name}.lnk`);
+
+function createDesktopShortcuts({ app: wantApp, folder }) {
+  if (!IS_WIN) return { made: [], error: 'Desktop shortcuts are only available on Windows.' };
+  const icon = iconFile();
+  const made = [];
+  if (folder) {
+    fs.mkdirSync(settings.downloadDir, { recursive: true });
+    const ok = shell.writeShortcutLink(desktopLink('TubeGrab Downloads'), {
+      target: settings.downloadDir,
+      icon,
+      iconIndex: 0,
+      description: 'Videos and music saved by TubeGrab',
+    });
+    if (ok) made.push('folder');
+  }
+  const t = wantApp && appShortcutTarget();
+  if (t && shell.writeShortcutLink(desktopLink('TubeGrab'), { ...t, icon, iconIndex: 0, description: 'TubeGrab' })) {
+    made.push('app');
+  }
+  return { made };
+}
+
 // ---------- window ----------
 
 function createWindow() {
@@ -328,6 +377,7 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#0f1115',
     title: 'TubeGrab',
+    icon: path.join(__dirname, 'assets', IS_WIN ? 'icon.ico' : 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -416,6 +466,10 @@ ipcMain.handle('choose-folder', async () => {
   if (r.canceled || !r.filePaths[0]) return settings.downloadDir;
   settings.downloadDir = r.filePaths[0];
   saveSettings(settings);
+  // Keep the desktop folder shortcut pointing at the new folder.
+  if (IS_WIN && fs.existsSync(desktopLink('TubeGrab Downloads'))) {
+    shell.writeShortcutLink(desktopLink('TubeGrab Downloads'), 'update', { target: settings.downloadDir });
+  }
   return settings.downloadDir;
 });
 
@@ -424,6 +478,14 @@ ipcMain.handle('set-setting', (_e, key, value) => {
   settings[key] = value;
   saveSettings(settings);
   if (key === 'onboarded' && value) autoSetup();
+});
+
+ipcMain.handle('create-shortcuts', (_e, which) => {
+  try {
+    return createDesktopShortcuts(which);
+  } catch (err) {
+    return { made: [], error: err.message };
+  }
 });
 
 ipcMain.handle('open-external', (_e, url) => /^https?:/i.test(url) && shell.openExternal(url));

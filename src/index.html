@@ -75,6 +75,11 @@
           <button id="open-folder" class="link">Open</button>
         </div>
         <label class="check"><input id="cookies" type="checkbox" /> Use my YouTube sign-in (for age-restricted videos)</label>
+        <div class="setting" id="desktop-row" hidden>
+          <span class="label">Desktop</span>
+          <span id="desktop-status" class="muted">Shortcuts to the app and its folder</span>
+          <button id="add-desktop" class="link">Add</button>
+        </div>
         <div class="setting">
           <span class="label">Status</span>
           <span id="tools-status" class="muted"></span>
@@ -87,14 +92,19 @@
 
   <div id="onboarding" class="overlay" hidden>
     <div class="dialog">
-      <div class="logo">&#11015;</div>
+      <img class="logo" src="assets/icon.png" alt="" />
       <h1>Welcome to TubeGrab</h1>
       <p class="lead">Save YouTube videos and music to your PC in one click.</p>
       <ol class="steps">
         <li><span>1</span><div><b>Find a video</b><br />Browse or search YouTube right here in the app.</div></li>
         <li><span>2</span><div><b>Press Download</b><br />The video you're watching is picked up for you. No copying links.</div></li>
-        <li><span>3</span><div><b>Done</b><br />Files go to your Downloads\TubeGrab folder.</div></li>
+        <li><span>3</span><div><b>Done</b><br />Files save automatically to a <b>TubeGrab</b> folder in your Downloads.</div></li>
       </ol>
+      <fieldset id="desktop-opts" class="opts" hidden>
+        <legend>Add to your desktop?</legend>
+        <label class="check"><input id="sc-app" type="checkbox" checked /> TubeGrab app icon</label>
+        <label class="check"><input id="sc-folder" type="checkbox" checked /> TubeGrab downloads folder</label>
+      </fieldset>
       <p class="fine">TubeGrab sets itself up automatically. It downloads yt-dlp and FFmpeg the first time it runs.
         Only download videos you own, that are licensed for download (e.g. Creative Commons), or that you have permission to download.</p>
       <button id="get-started" class="primary wide big">I understand, get started</button>

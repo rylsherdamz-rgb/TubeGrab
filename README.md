@@ -18,6 +18,7 @@ A YouTube downloader for Windows with a built-in Chromium browser. You browse Yo
 - **Playlist** downloads (offered when the video is part of a playlist)
 - **Downloads list** with progress, speed, time left, cancel, retry, and plain-language errors
 - **Uses your browser sign-in** (optional), so age-restricted videos work
+- **Saves automatically** to a `TubeGrab` folder in your Downloads, with no save dialog. The welcome screen asks whether to put the app and that folder on your desktop.
 - **Hands-off setup**: [yt-dlp](https://github.com/yt-dlp/yt-dlp) and FFmpeg install automatically, yt-dlp updates itself weekly, and when YouTube changes and downloads start failing
 
 ## FFmpeg
@@ -43,7 +44,11 @@ npm run dist:store      # .appx package for the Microsoft Store
 
 ### Microsoft Store
 
-Before running `npm run dist:store`, open `package.json` and replace the `build.appx.identityName` and `build.appx.publisher` placeholders with the **Package/Identity/Name** and **Package/Identity/Publisher** values from Partner Center (*Product management → Product identity*). The Store signs the package itself, so you don't need your own certificate. For Store-quality tiles, add logo images to `build/appx/` (`StoreLogo.png` 50×50, `Square44x44Logo.png`, `Square150x150Logo.png`, `Wide310x150Logo.png`).
+Before running `npm run dist:store`, open `package.json` and replace the `build.appx.identityName` and `build.appx.publisher` placeholders with the **Package/Identity/Name** and **Package/Identity/Publisher** values from Partner Center (*Product management → Product identity*). The Store signs the package itself, so you don't need your own certificate. Store tiles are in `build/appx/`.
+
+### Icon
+
+The app icon lives in `build/icon.ico` / `build/icon.png` (used for the exe, installer and Store package) and `src/assets/` (window and shortcuts). `python3 build/make-icons.py build` regenerates all of them.
 
 ## Project layout
 

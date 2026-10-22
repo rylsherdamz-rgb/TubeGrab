@@ -265,16 +265,7 @@ kbd {
   background: var(--surface);
   box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
 }
-.logo {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 26px;
-}
+.logo { width: 52px; height: 52px; display: block; }
 .dialog h1 { margin: 16px 0 4px; font-size: 22px; }
 .lead { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -292,5 +283,13 @@ kbd {
 }
 .steps div { color: var(--muted); }
 .steps b { color: var(--text); }
+.opts {
+  margin: 18px 0 0;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.opts legend { padding: 0 6px; font-weight: 600; }
+.opts .check { margin-top: 6px; color: var(--text); }
 .fine { margin: 18px 0 0; color: var(--muted); font-size: 11px; }
 .primary.big { height: 42px; margin-top: 18px; font-size: 14px; }

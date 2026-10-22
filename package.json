@@ -32,7 +32,12 @@
     "nsis": {
       "artifactName": "${productName}-${version}-setup.${ext}",
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TubeGrab",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     },
     "appx": {
       "applicationId": "TubeGrab",
@@ -45,6 +50,10 @@
         "en-US"
       ],
       "artifactName": "${productName}-${version}-store.${ext}"
+    },
+    "icon": "build/icon.ico",
+    "win": {
+      "icon": "build/icon.ico"
     }
   }
 }

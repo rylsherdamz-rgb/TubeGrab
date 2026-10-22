@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   setSetting: (k, v) => ipcRenderer.invoke('set-setting', k, v),
   openFolder: () => ipcRenderer.invoke('open-folder'),
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  createShortcuts: (which) => ipcRenderer.invoke('create-shortcuts', which),
   showFile: (f) => ipcRenderer.invoke('show-file', f),
   installTool: (tool, force) => ipcRenderer.invoke('install-tool', tool, force),
   onJobUpdate: (cb) => ipcRenderer.on('job-update', (_e, d) => cb(d)),

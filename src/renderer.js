@@ -270,9 +270,17 @@ $('cookies').onchange = (e) => {
   window.api.setSetting('useBrowserCookies', e.target.checked);
 };
 
+$('add-desktop').onclick = async () => {
+  const { made, error } = await window.api.createShortcuts({ app: true, folder: true });
+  $('desktop-status').textContent = error || (made.length ? 'Added to your desktop' : "Couldn't add shortcuts");
+};
+
 // ---------- onboarding ----------
 
 $('get-started').onclick = () => {
+  if (state.isWin && ($('sc-app').checked || $('sc-folder').checked)) {
+    window.api.createShortcuts({ app: $('sc-app').checked, folder: $('sc-folder').checked });
+  }
   $('onboarding').hidden = true;
   $('app').inert = false;
   state.settings.onboarded = true;
@@ -286,6 +294,7 @@ $('get-started').onclick = () => {
   state = await window.api.getState();
   for (const tool of state.installing) tools[tool] = { state: 'installing', percent: 0 };
   renderTools();
+  $('desktop-opts').hidden = $('desktop-row').hidden = !state.isWin;
   if (!state.settings.onboarded) {
     $('onboarding').hidden = false;
     $('app').inert = true;
