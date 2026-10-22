@@ -1,7 +1,7 @@
 {
   "name": "tubegrab",
   "productName": "TubeGrab",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "YouTube downloader for Windows with a built-in Chromium browser",
   "main": "src/main.js",
   "author": "Richie Christian De Guzman",

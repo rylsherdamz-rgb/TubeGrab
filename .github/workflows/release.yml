@@ -1,0 +1,31 @@
+name: Release
+
+# Push a version tag (e.g. v1.1.0) to build the Windows exes and publish them as a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build portable exe and installer
+        run: npx electron-builder --win portable nsis --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: TubeGrab ${{ github.ref_name }}
+          body_path: .github/RELEASE_NOTES.md
+          files: |
+            dist/TubeGrab-*-portable.exe
+            dist/TubeGrab-*-setup.exe

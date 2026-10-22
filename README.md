@@ -4,7 +4,10 @@ A YouTube downloader for Windows with a built-in Chromium browser. You browse Yo
 
 ## Download
 
-**[release/TubeGrab-1.0.0-portable.exe](release/TubeGrab-1.0.0-portable.exe)** is a portable build. There's nothing to install: download it and run it. It's also attached to the [Releases](../../releases) page.
+Get the latest version from the **[Releases](../../releases/latest)** page:
+
+- **TubeGrab-x.y.z-setup.exe** installs the app with Start menu and desktop shortcuts.
+- **TubeGrab-x.y.z-portable.exe** runs directly, with nothing to install.
 
 > The exe is unsigned, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
 
@@ -41,6 +44,10 @@ npm run dist:portable   # portable .exe in dist/
 npm run dist            # portable + NSIS installer
 npm run dist:store      # .appx package for the Microsoft Store
 ```
+
+### Releasing
+
+Bump `version` in `package.json`, update `.github/RELEASE_NOTES.md`, then push a matching tag (`git tag v1.2.0 && git push origin v1.2.0`). The **Release** workflow builds both exes on Windows and publishes them as a GitHub release.
 
 ### Microsoft Store
 
