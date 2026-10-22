@@ -9,7 +9,8 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win portable nsis --x64",
-    "dist:portable": "electron-builder --win portable --x64"
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist:store": "electron-builder --win appx --x64"
   },
   "devDependencies": {
     "electron": "45.0.0",
@@ -32,6 +33,18 @@
       "artifactName": "${productName}-${version}-setup.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
+    },
+    "appx": {
+      "applicationId": "TubeGrab",
+      "identityName": "REPLACE_WITH_PARTNER_CENTER_PACKAGE_IDENTITY_NAME",
+      "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER_ID",
+      "publisherDisplayName": "Richie Christian De Guzman",
+      "displayName": "TubeGrab",
+      "backgroundColor": "#0f1115",
+      "languages": [
+        "en-US"
+      ],
+      "artifactName": "${productName}-${version}-store.${ext}"
     }
   }
 }

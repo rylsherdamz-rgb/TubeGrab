@@ -2,57 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://i.ytimg.com" />
+  <!-- 'unsafe-inline' styles: <webview> injects an inline stylesheet that sizes its page; without it the page is stuck at 150px tall. -->
   <title>TubeGrab</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
     <section class="browser">
       <header class="toolbar">
         <button id="back" class="icon" title="Back">&#8592;</button>
         <button id="forward" class="icon" title="Forward">&#8594;</button>
         <button id="reload" class="icon" title="Reload">&#8635;</button>
-        <button id="home" class="icon" title="Home">&#8962;</button>
+        <button id="home" class="icon" title="YouTube home">&#8962;</button>
         <form id="address-form" class="address">
-          <input id="address" type="text" spellcheck="false" placeholder="Search or enter address" />
+          <input id="address" type="text" spellcheck="false" placeholder="Search YouTube" />
         </form>
-        <button id="grab" class="primary" disabled>Download this</button>
+        <button id="grab" class="primary" title="Download this video (Ctrl+D)" disabled>&#11015; Download</button>
       </header>
       <div class="loading-bar" id="loading-bar"></div>
-      <webview id="view" src="about:blank" partition="persist:browser" allowpopups></webview>
+      <div class="view-wrap">
+        <webview id="view" src="about:blank" partition="persist:browser" allowpopups></webview>
+      </div>
     </section>
 
     <aside class="panel">
       <div class="panel-section">
-        <h2>Download</h2>
-        <input id="url" type="text" spellcheck="false" placeholder="Paste a YouTube link" />
-        <div class="row">
-          <div class="seg" id="mode">
-            <button data-mode="video" class="active">Video</button>
-            <button data-mode="audio">Audio</button>
-          </div>
-          <select id="quality" title="Max resolution">
-            <option value="best">Best</option>
-            <option value="2160">2160p</option>
-            <option value="1440">1440p</option>
-            <option value="1080" selected>1080p</option>
-            <option value="720">720p</option>
-            <option value="480">480p</option>
-            <option value="360">360p</option>
-          </select>
+        <h2>Now watching</h2>
+
+        <div id="no-video" class="placeholder">
+          <div class="placeholder-icon">&#9654;</div>
+          <p><b>Play any YouTube video</b> in the browser and it shows up here, ready to download.</p>
         </div>
-        <label class="check"><input id="playlist" type="checkbox" /> Whole playlist</label>
-        <button id="start" class="primary wide">Download</button>
+
+        <div id="video" class="video" hidden>
+          <div class="thumb"><img id="thumb" alt="" /></div>
+          <div id="video-title" class="video-title"></div>
+          <div class="row">
+            <div class="seg" id="mode">
+              <button data-mode="video" class="active">Video</button>
+              <button data-mode="audio">Audio (MP3)</button>
+            </div>
+            <select id="quality" title="Max resolution">
+              <option value="best">Best</option>
+              <option value="2160">4K</option>
+              <option value="1440">1440p</option>
+              <option value="1080" selected>1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </div>
+          <label id="playlist-wrap" class="check" hidden><input id="playlist" type="checkbox" /> <span id="playlist-label">Download the whole playlist</span></label>
+          <button id="start" class="primary wide">&#11015; Download video</button>
+          <p class="hint">Tip: press <kbd>Ctrl</kbd>+<kbd>D</kbd> to download, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> for MP3.</p>
+        </div>
       </div>
 
       <div class="panel-section grow">
         <div class="list-head">
-          <h2>Queue</h2>
-          <button id="clear" class="link">Clear finished</button>
+          <h2>Downloads</h2>
+          <button id="clear" class="link" hidden>Clear finished</button>
         </div>
         <ul id="jobs" class="jobs"></ul>
-        <p id="empty" class="empty">Open a video in the browser and press <b>Download this</b>, or right-click any video link.</p>
+        <p id="empty" class="empty">Nothing yet. Your downloads appear here.</p>
       </div>
 
       <div class="panel-section settings">
@@ -61,21 +74,34 @@
           <button id="folder" class="link path" title="Change folder"></button>
           <button id="open-folder" class="link">Open</button>
         </div>
-        <label class="check"><input id="cookies" type="checkbox" /> Use browser sign-in (age-restricted videos)</label>
+        <label class="check"><input id="cookies" type="checkbox" /> Use my YouTube sign-in (for age-restricted videos)</label>
         <div class="setting">
-          <span class="label">FFmpeg</span>
-          <span id="ffmpeg-status" class="muted"></span>
-          <button id="install-ffmpeg" class="link" hidden>Install</button>
+          <span class="label">Status</span>
+          <span id="tools-status" class="muted"></span>
+          <button id="retry-tools" class="link" hidden>Retry</button>
         </div>
-        <div class="setting">
-          <span class="label">yt-dlp</span>
-          <span id="ytdlp-status" class="muted"></span>
-          <button id="update-ytdlp" class="link">Update</button>
-        </div>
-        <p id="status" class="status"></p>
+        <div class="bar tools-bar" id="tools-bar" hidden><div></div></div>
       </div>
     </aside>
   </div>
+
+  <div id="onboarding" class="overlay" hidden>
+    <div class="dialog">
+      <div class="logo">&#11015;</div>
+      <h1>Welcome to TubeGrab</h1>
+      <p class="lead">Save YouTube videos and music to your PC in one click.</p>
+      <ol class="steps">
+        <li><span>1</span><div><b>Find a video</b><br />Browse or search YouTube right here in the app.</div></li>
+        <li><span>2</span><div><b>Press Download</b><br />The video you're watching is picked up for you. No copying links.</div></li>
+        <li><span>3</span><div><b>Done</b><br />Files go to your Downloads\TubeGrab folder.</div></li>
+      </ol>
+      <p class="fine">TubeGrab sets itself up automatically. It downloads yt-dlp and FFmpeg the first time it runs.
+        Only download videos you own, that are licensed for download (e.g. Creative Commons), or that you have permission to download.</p>
+      <button id="get-started" class="primary wide big">I understand, get started</button>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

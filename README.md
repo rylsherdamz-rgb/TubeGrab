@@ -1,6 +1,6 @@
 # TubeGrab
 
-A YouTube downloader for Windows with a built-in Chromium browser. You browse YouTube inside the app, open a video, and click **Download this**.
+A YouTube downloader for Windows with a built-in Chromium browser. You browse YouTube inside the app, play a video, and click **Download**. You don't need to copy or paste links.
 
 ## Download
 
@@ -10,17 +10,19 @@ A YouTube downloader for Windows with a built-in Chromium browser. You browse Yo
 
 ## Features
 
-- **Built-in Chromium browser** with back/forward/reload, an address bar that also searches YouTube, and saved sign-in
-- **One-click download** of whatever video you're watching, or right-click any video link
+- **First-run welcome** that explains the app in three steps, then sets everything up on its own
+- **Built-in Chromium browser** for YouTube with back/forward/reload, an address bar that searches YouTube, and saved sign-in. Ads and links to other sites open in your normal browser.
+- **Now watching** panel: the video you're playing is detected automatically, with its thumbnail and title, ready to download
+- **One-click download**: the **Download** button, `Ctrl+D` (video) / `Ctrl+Shift+D` (MP3), or right-click any video link
 - **Video (MP4)** up to 4K, or **audio (MP3)**
-- **Playlist** downloads
-- **Download queue** with progress, speed, ETA and cancel
+- **Playlist** downloads (offered when the video is part of a playlist)
+- **Downloads list** with progress, speed, time left, cancel, retry, and plain-language errors
 - **Uses your browser sign-in** (optional), so age-restricted videos work
-- Installs its own helpers: the latest [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads on first use, and FFmpeg installs with one click
+- **Hands-off setup**: [yt-dlp](https://github.com/yt-dlp/yt-dlp) and FFmpeg install automatically, yt-dlp updates itself weekly, and when YouTube changes and downloads start failing
 
 ## FFmpeg
 
-FFmpeg is needed for resolutions above 720p (YouTube serves video and audio separately and they have to be merged) and for MP3 conversion. In the app, click **Install** next to FFmpeg. If `ffmpeg` is already on your PATH (for example from `winget install ffmpeg`), the app uses that.
+FFmpeg is needed for resolutions above 720p (YouTube serves video and audio separately and they have to be merged) and for MP3 conversion. On Windows the app installs it automatically after the welcome screen. Downloads started during setup wait for it to finish. If `ffmpeg` is already on your PATH (for example from `winget install ffmpeg`), the app uses that.
 
 Without FFmpeg, TubeGrab falls back to single-file MP4 (usually up to 720p) and M4A audio.
 
@@ -36,7 +38,12 @@ npm start
 ```bash
 npm run dist:portable   # portable .exe in dist/
 npm run dist            # portable + NSIS installer
+npm run dist:store      # .appx package for the Microsoft Store
 ```
+
+### Microsoft Store
+
+Before running `npm run dist:store`, open `package.json` and replace the `build.appx.identityName` and `build.appx.publisher` placeholders with the **Package/Identity/Name** and **Package/Identity/Publisher** values from Partner Center (*Product management → Product identity*). The Store signs the package itself, so you don't need your own certificate. For Store-quality tiles, add logo images to `build/appx/` (`StoreLogo.png` 50×50, `Square44x44Logo.png`, `Square150x150Logo.png`, `Wide310x150Logo.png`).
 
 ## Project layout
 
@@ -44,7 +51,8 @@ npm run dist            # portable + NSIS installer
 | --- | --- |
 | `src/main.js` | Electron main process: window, yt-dlp/FFmpeg management, download processes, cookie export |
 | `src/preload.js` | IPC bridge exposed as `window.api` |
-| `src/renderer.js` | Browser controls, download form, queue UI |
+| `src/renderer.js` | Browser controls, Now watching panel, downloads list, onboarding |
+| `src/shared.js` | YouTube URL parsing and the in-app browser's allowed sites (used by both processes) |
 | `src/index.html`, `src/styles.css` | UI |
 
 The embedded browser is a `<webview>` with the persistent partition `persist:browser`. Helper binaries live in `%APPDATA%\TubeGrab\bin`, and settings in `%APPDATA%\TubeGrab\settings.json`.
