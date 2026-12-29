@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('api', {
   getState: () => ipcRenderer.invoke('get-state'),
   download: (id, opts) => ipcRenderer.invoke('download', id, opts),
   cancel: (id) => ipcRenderer.invoke('cancel', id),
+  probe: (url) => ipcRenderer.invoke('probe', url),
   chooseFolder: () => ipcRenderer.invoke('choose-folder'),
   setSetting: (k, v) => ipcRenderer.invoke('set-setting', k, v),
   openFolder: () => ipcRenderer.invoke('open-folder'),

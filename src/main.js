@@ -23,6 +23,7 @@ function loadSettings() {
     homepage: 'https://www.youtube.com',
     onboarded: false,
     ytdlpCheckedAt: 0,
+    lastFormat: { mode: 'video', quality: '1080' },
   };
   try {
     return { ...defaults, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) };
@@ -175,6 +176,61 @@ async function writeCookieFile() {
   const file = path.join(app.getPath('temp'), `tubegrab-cookies-${process.pid}-${Date.now()}.txt`);
   fs.writeFileSync(file, lines.join('\n') + '\n', { mode: 0o600 });
   return file;
+}
+
+// ---------- formats for the download sheet ----------
+
+const TIERS = [2160, 1440, 1080, 720, 480, 360];
+
+// Reduce yt-dlp's format list to what the sheet shows: one row per resolution tier with
+// an approximate size (video + best audio, as the download merges them), plus MP3.
+function summarize(j) {
+  const fmts = j.formats || [];
+  const size = (f) => (f && (f.filesize || f.filesize_approx || (f.tbr && j.duration ? f.tbr * 125 * j.duration : 0))) || 0;
+  const audio = fmts.filter((f) => f.vcodec === 'none' && f.acodec !== 'none').sort((a, b) => (b.abr || 0) - (a.abr || 0))[0];
+  const video = [];
+  TIERS.forEach((tier, i) => {
+    const lower = TIERS[i + 1] || 0;
+    const inTier = fmts.filter((f) => f.vcodec !== 'none' && f.height > lower && f.height <= tier);
+    if (!inTier.length) return;
+    const pick = inTier.sort((a, b) => (b.ext === 'mp4') - (a.ext === 'mp4') || (b.tbr || 0) - (a.tbr || 0))[0];
+    video.push({ quality: String(tier), size: size(pick) + (pick.acodec === 'none' ? size(audio) : 0) });
+  });
+  return {
+    title: j.title,
+    uploader: j.uploader || j.channel || '',
+    duration: j.duration || 0,
+    video,
+    // MP3 at --audio-quality 0 averages about 245 kb/s.
+    audioSize: j.duration ? Math.round((j.duration * 245000) / 8) : 0,
+  };
+}
+
+const probes = new Map(); // videoUrl -> Promise<summary>
+function probeFormats(url) {
+  const info = videoInfo(url);
+  if (!info || !info.videoUrl) return Promise.resolve(null);
+  if (probes.has(info.videoUrl)) return probes.get(info.videoUrl);
+  const p = (async () => {
+    const bin = await ensureTool('yt-dlp');
+    const cookieFile = settings.useBrowserCookies ? await writeCookieFile() : null;
+    const args = ['-J', '--no-playlist', '--no-warnings'];
+    if (cookieFile) args.push('--cookies', cookieFile);
+    args.push('--', info.videoUrl);
+    try {
+      const out = await new Promise((resolve, reject) =>
+        execFile(bin, args, { windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 60000 }, (err, stdout) =>
+          err ? reject(err) : resolve(stdout)
+        )
+      );
+      return summarize(JSON.parse(out));
+    } finally {
+      if (cookieFile) fs.rmSync(cookieFile, { force: true });
+    }
+  })();
+  probes.set(info.videoUrl, p);
+  p.catch(() => probes.delete(info.videoUrl));
+  return p;
 }
 
 // ---------- downloading ----------
@@ -460,6 +516,7 @@ ipcMain.handle('download', async (_e, id, opts) => {
 });
 
 ipcMain.handle('cancel', (_e, id) => cancelJob(id));
+ipcMain.handle('probe', (_e, url) => probeFormats(url).catch(() => null));
 
 ipcMain.handle('choose-folder', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], defaultPath: settings.downloadDir });
@@ -474,7 +531,7 @@ ipcMain.handle('choose-folder', async () => {
 });
 
 ipcMain.handle('set-setting', (_e, key, value) => {
-  if (!['useBrowserCookies', 'onboarded'].includes(key)) return;
+  if (!['useBrowserCookies', 'onboarded', 'lastFormat'].includes(key)) return;
   settings[key] = value;
   saveSettings(settings);
   if (key === 'onboarded' && value) autoSetup();

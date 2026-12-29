@@ -1,6 +1,6 @@
 # TubeGrab
 
-A YouTube downloader for Windows with a built-in Chromium browser. You browse YouTube inside the app, play a video, and click **Download**. You don't need to copy or paste links.
+A YouTube browser for Windows with a download button on every video. Browse YouTube like normal, press the red **Download** button on the video you're watching, and pick a quality or MP3. You don't need to copy or paste links.
 
 ## Download
 
@@ -14,12 +14,11 @@ Get the latest version from the **[Releases](../../releases/latest)** page:
 ## Features
 
 - **First-run welcome** that explains the app in three steps, then sets everything up on its own
-- **Built-in Chromium browser** for YouTube with back/forward/reload, an address bar that searches YouTube, and saved sign-in. Ads and links to other sites open in your normal browser.
-- **Now watching** panel: the video you're playing is detected automatically, with its thumbnail and title, ready to download
-- **One-click download**: the **Download** button, `Ctrl+D` (video) / `Ctrl+Shift+D` (MP3), or right-click any video link
-- **Video (MP4)** up to 4K, or **audio (MP3)**
-- **Playlist** downloads (offered when the video is part of a playlist)
-- **Downloads list** with progress, speed, time left, cancel, retry, and plain-language errors
+- **Full-window browser** for YouTube with back/forward/reload, an address bar that searches YouTube, and saved sign-in. Ads and links to other sites open in your normal browser.
+- **Floating Download button** on every video. It opens a format picker that lists each available quality (4K down to 360p) and MP3 with file sizes. One click starts the download.
+- **Shortcuts**: `Ctrl+D` downloads straight away in the last format you picked, `Ctrl+Shift+D` as MP3, or right-click any video link
+- **Playlist** downloads, offered when the video is part of a playlist
+- **Downloads panel** with thumbnails, progress, speed, time left, cancel, retry and plain-language errors, plus pop-up messages when a download starts or finishes
 - **Uses your browser sign-in** (optional), so age-restricted videos work
 - **Saves automatically** to a `TubeGrab` folder in your Downloads, with no save dialog. The welcome screen asks whether to put the app and that folder on your desktop.
 - **Hands-off setup**: [yt-dlp](https://github.com/yt-dlp/yt-dlp) and FFmpeg install automatically, yt-dlp updates itself weekly, and when YouTube changes and downloads start failing

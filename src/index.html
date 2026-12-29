@@ -8,96 +8,133 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Icons, referenced with <use href="#i-name"> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></symbol>
+      <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5" /><path d="M20 3.5v5h-5" /></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7" /><path d="M6 9.5V20h12V9.5" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11" /><path d="m7 10.5 5 5 5-5" /><path d="M5 20h14" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="17" r="2" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" /></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9.2 5 2.8-5 2.8z" /></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5" /><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="16.5" cy="15.5" r="2.5" /></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+    </defs>
+  </svg>
+
   <div class="app" id="app">
-    <section class="browser">
-      <header class="toolbar">
-        <button id="back" class="icon" title="Back">&#8592;</button>
-        <button id="forward" class="icon" title="Forward">&#8594;</button>
-        <button id="reload" class="icon" title="Reload">&#8635;</button>
-        <button id="home" class="icon" title="YouTube home">&#8962;</button>
-        <form id="address-form" class="address">
-          <input id="address" type="text" spellcheck="false" placeholder="Search YouTube" />
-        </form>
-        <button id="grab" class="primary" title="Download this video (Ctrl+D)" disabled>&#11015; Download</button>
-      </header>
+    <header class="toolbar">
+      <div class="nav">
+        <button id="back" class="icon" title="Back (Alt+Left)"><svg><use href="#i-back" /></svg></button>
+        <button id="forward" class="icon" title="Forward (Alt+Right)"><svg><use href="#i-forward" /></svg></button>
+        <button id="reload" class="icon" title="Reload (F5)"><svg><use href="#i-reload" /></svg></button>
+        <button id="home" class="icon" title="YouTube home"><svg><use href="#i-home" /></svg></button>
+      </div>
+      <form id="address-form" class="address">
+        <svg class="address-icon"><use href="#i-search" /></svg>
+        <input id="address" type="text" spellcheck="false" placeholder="Search YouTube or type a link" />
+        <span id="detected" class="detected" hidden><svg><use href="#i-check" /></svg> Video detected</span>
+      </form>
+      <div class="actions">
+        <button id="open-downloads" class="icon badge-host" title="Downloads">
+          <svg><use href="#i-download" /></svg>
+          <span id="badge" class="badge" hidden>0</span>
+          <span id="ring" class="ring" hidden></span>
+        </button>
+        <button id="open-settings" class="icon badge-host" title="Settings">
+          <svg><use href="#i-settings" /></svg>
+          <span id="setup-dot" class="dot" hidden></span>
+        </button>
+      </div>
       <div class="loading-bar" id="loading-bar"></div>
-      <div class="view-wrap">
-        <webview id="view" src="about:blank" partition="persist:browser" allowpopups></webview>
-      </div>
-    </section>
+    </header>
 
-    <aside class="panel">
-      <div class="panel-section">
-        <h2>Now watching</h2>
+    <main class="view-wrap">
+      <webview id="view" src="about:blank" partition="persist:browser" allowpopups></webview>
 
-        <div id="no-video" class="placeholder">
-          <div class="placeholder-icon">&#9654;</div>
-          <p><b>Play any YouTube video</b> in the browser and it shows up here, ready to download.</p>
-        </div>
+      <!-- Floating download button, shown on any video page -->
+      <button id="fab" class="fab" hidden title="Download this video (Ctrl+D)">
+        <svg><use href="#i-download" /></svg><span>Download</span>
+      </button>
 
-        <div id="video" class="video" hidden>
-          <div class="thumb"><img id="thumb" alt="" /></div>
-          <div id="video-title" class="video-title"></div>
-          <div class="row">
-            <div class="seg" id="mode">
-              <button data-mode="video" class="active">Video</button>
-              <button data-mode="audio">Audio (MP3)</button>
-            </div>
-            <select id="quality" title="Max resolution">
-              <option value="best">Best</option>
-              <option value="2160">4K</option>
-              <option value="1440">1440p</option>
-              <option value="1080" selected>1080p</option>
-              <option value="720">720p</option>
-              <option value="480">480p</option>
-              <option value="360">360p</option>
-            </select>
+      <!-- Format picker -->
+      <div id="sheet" class="sheet" hidden>
+        <div class="sheet-head">
+          <div class="sheet-thumb"><img id="sheet-thumb" alt="" /><span id="sheet-duration" class="duration" hidden></span></div>
+          <div class="sheet-meta">
+            <div id="sheet-title" class="sheet-title"></div>
+            <div id="sheet-sub" class="sheet-sub"></div>
           </div>
-          <label id="playlist-wrap" class="check" hidden><input id="playlist" type="checkbox" /> <span id="playlist-label">Download the whole playlist</span></label>
-          <button id="start" class="primary wide">&#11015; Download video</button>
-          <p class="hint">Tip: press <kbd>Ctrl</kbd>+<kbd>D</kbd> to download, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> for MP3.</p>
+          <button id="sheet-close" class="icon small" title="Close (Esc)"><svg><use href="#i-close" /></svg></button>
         </div>
+        <div id="scope" class="seg" hidden>
+          <button data-scope="video" class="active">This video</button>
+          <button data-scope="playlist">Whole playlist</button>
+        </div>
+        <div class="sheet-body">
+          <h3><svg><use href="#i-film" /></svg> Video <span>MP4</span></h3>
+          <ul id="video-rows" class="rows"></ul>
+          <h3><svg><use href="#i-music" /></svg> Music <span>MP3</span></h3>
+          <ul id="audio-rows" class="rows"></ul>
+        </div>
+        <p id="sheet-note" class="sheet-note"></p>
       </div>
 
-      <div class="panel-section grow">
-        <div class="list-head">
+      <!-- Downloads drawer -->
+      <div id="scrim" class="scrim" hidden></div>
+      <aside id="drawer" class="drawer" hidden>
+        <div class="drawer-head">
           <h2>Downloads</h2>
           <button id="clear" class="link" hidden>Clear finished</button>
+          <button id="drawer-close" class="icon small" title="Close"><svg><use href="#i-close" /></svg></button>
         </div>
         <ul id="jobs" class="jobs"></ul>
-        <p id="empty" class="empty">Nothing yet. Your downloads appear here.</p>
-      </div>
+        <div id="empty" class="empty">
+          <svg><use href="#i-download" /></svg>
+          <p><b>No downloads yet</b><br />Open a video and press the red <b>Download</b> button.</p>
+        </div>
+        <div class="drawer-foot">
+          <button id="open-folder" class="secondary wide"><svg><use href="#i-folder" /></svg> Open TubeGrab folder</button>
+        </div>
+      </aside>
 
-      <div class="panel-section settings">
-        <div class="setting">
+      <!-- Settings menu -->
+      <div id="settings" class="menu" hidden>
+        <div class="menu-item">
           <span class="label">Save to</span>
           <button id="folder" class="link path" title="Change folder"></button>
-          <button id="open-folder" class="link">Open</button>
         </div>
-        <label class="check"><input id="cookies" type="checkbox" /> Use my YouTube sign-in (for age-restricted videos)</label>
-        <div class="setting" id="desktop-row" hidden>
+        <label class="menu-item check"><input id="cookies" type="checkbox" /><span>Use my YouTube sign-in<br /><small>Needed for age-restricted videos</small></span></label>
+        <div class="menu-item" id="desktop-row" hidden>
           <span class="label">Desktop</span>
-          <span id="desktop-status" class="muted">Shortcuts to the app and its folder</span>
+          <span id="desktop-status" class="muted">Shortcuts to the app and folder</span>
           <button id="add-desktop" class="link">Add</button>
         </div>
-        <div class="setting">
+        <div class="menu-item">
           <span class="label">Status</span>
           <span id="tools-status" class="muted"></span>
           <button id="retry-tools" class="link" hidden>Retry</button>
         </div>
         <div class="bar tools-bar" id="tools-bar" hidden><div></div></div>
       </div>
-    </aside>
+
+      <div id="toasts" class="toasts"></div>
+    </main>
   </div>
 
   <div id="onboarding" class="overlay" hidden>
     <div class="dialog">
       <img class="logo" src="assets/icon.png" alt="" />
       <h1>Welcome to TubeGrab</h1>
-      <p class="lead">Save YouTube videos and music to your PC in one click.</p>
+      <p class="lead">A browser for YouTube with a download button on every video.</p>
       <ol class="steps">
-        <li><span>1</span><div><b>Find a video</b><br />Browse or search YouTube right here in the app.</div></li>
-        <li><span>2</span><div><b>Press Download</b><br />The video you're watching is picked up for you. No copying links.</div></li>
+        <li><span>1</span><div><b>Watch any video</b><br />Browse and search YouTube like you normally do.</div></li>
+        <li><span>2</span><div><b>Tap the red Download button</b><br />It appears on every video. Pick a quality or MP3.</div></li>
         <li><span>3</span><div><b>Done</b><br />Files save automatically to a <b>TubeGrab</b> folder in your Downloads.</div></li>
       </ol>
       <fieldset id="desktop-opts" class="opts" hidden>
