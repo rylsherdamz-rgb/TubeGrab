@@ -1,7 +1,7 @@
 {
   "name": "tubegrab",
   "productName": "TubeGrab",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "YouTube downloader for Windows with a built-in Chromium browser",
   "main": "src/main.js",
   "author": "Richie Christian De Guzman",
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win portable nsis --x64",
-    "dist:portable": "electron-builder --win portable --x64"
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist:store": "electron-builder --win appx --x64"
   },
   "devDependencies": {
     "electron": "45.0.0",
@@ -31,7 +32,28 @@
     "nsis": {
       "artifactName": "${productName}-${version}-setup.${ext}",
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TubeGrab",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "appx": {
+      "applicationId": "TubeGrab",
+      "identityName": "REPLACE_WITH_PARTNER_CENTER_PACKAGE_IDENTITY_NAME",
+      "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER_ID",
+      "publisherDisplayName": "Richie Christian De Guzman",
+      "displayName": "TubeGrab",
+      "backgroundColor": "#0f1115",
+      "languages": [
+        "en-US"
+      ],
+      "artifactName": "${productName}-${version}-store.${ext}"
+    },
+    "icon": "build/icon.ico",
+    "win": {
+      "icon": "build/icon.ico"
     }
   }
 }
